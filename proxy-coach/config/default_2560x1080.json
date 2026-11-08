@@ -1,0 +1,64 @@
+{
+  "_note": "Стартовая разметка для 2560x1080 (21:9). Координаты ROI относительные: [x, y, w, h] в долях экрана. Цвета в HSV OpenCV (H 0-179, S 0-255, V 0-255); если h_lo > h_hi, диапазон оттенка переходит через 0 (для красного). Значения приблизительные: точно настраиваются во вкладке «Калибровка».",
+  "resolution": [2560, 1080],
+  "monitor": 1,
+  "fps": 30,
+
+  "rois": {
+    "enemy_hp":        [0.360, 0.052, 0.280, 0.018],
+    "enemy_daze":      [0.360, 0.074, 0.280, 0.012],
+    "assist_flash":    [0.300, 0.220, 0.400, 0.560],
+    "ult_icon":        [0.880, 0.780, 0.050, 0.110],
+    "active_portrait": [0.012, 0.030, 0.040, 0.090]
+  },
+
+  "colors": {
+    "enemy_hp":     {"lo": [170, 120, 120], "hi": [8, 255, 255]},
+    "enemy_daze":   {"lo": [8, 110, 170],   "hi": [32, 255, 255]},
+    "assist_flash": {"lo": [18, 110, 215],  "hi": [36, 255, 255]}
+  },
+
+  "thresholds": {
+    "combat_hp_fill": 0.02,
+    "combat_grace_s": 3.0,
+    "daze_column_fill": 0.45,
+    "prestun_daze": 0.75,
+    "stun_daze": 0.97,
+    "stun_max_s": 12.0,
+    "stun_end_daze": 0.08,
+    "flash_min_ratio": 0.012,
+    "flash_jump": 3.0,
+    "flash_cooldown_s": 0.7,
+    "ult_ready_score": 0.55,
+    "portrait_min_score": 0.55,
+    "lucia_buff_s": 25.0,
+    "lucia_warn_s": 5.0
+  },
+
+  "keys": {
+    "ex_special": "e",
+    "manual_lucia_ex": "f9",
+    "toggle_overlay": "f8",
+    "toggle_debug": "f10"
+  },
+
+  "listen_keyboard": true,
+
+  "overlay": {
+    "opacity": 0.95,
+    "scale": 1.0,
+    "sound": true,
+    "volume": 0.6,
+    "hints": {
+      "parry": true,
+      "lucia": true,
+      "prestun": true,
+      "stun": true,
+      "ult": true,
+      "opener": true
+    }
+  },
+
+  "team": ["yixuan", "fufu", "lucia"],
+  "portraits": {}
+}
