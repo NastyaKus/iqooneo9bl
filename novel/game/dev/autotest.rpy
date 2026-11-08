@@ -108,3 +108,53 @@ testsuite ch1_runs:
         run Start()
         advance until label ch1_end_stats timeout 900
         $ print("[autotest] stats ia=%s vera=%s san=%s pills=%s flags=%s" % (ia_pts, vera_pts, san, pills, sorted(ch1.keys())))
+
+## Скриншоты ключевых экранов: renpy.sh novel test shots
+testsuite shots:
+    setup:
+        $ _test.screenshot_directory = "/tmp/claude-0/-home-user-iqooneo9bl/59427f12-dd4e-5951-ae58-8a1722d877f7/scratchpad/shots"
+        $ _preferences.text_cps = 0
+        $ persistent.player_name = "Кирилл"
+    before testcase:
+        if not screen "main_menu":
+            run MainMenu(confirm=False)
+        advance until screen "main_menu" timeout 60
+    testcase s_menu:
+        pause 1.0
+        screenshot "menu.png"
+    testcase s_room:
+        run Start("ch1_room_explore")
+        pause 2.0
+        screenshot "explore.png"
+    testcase s_vera:
+        run Start("ch1_vera_kitchen")
+        advance repeat 4
+        pause 1.5
+        screenshot "vera_kitchen.png"
+    testcase s_forum:
+        $ forum_seen = set()
+        run Start("ch1_forum_loop")
+        pause 1.5
+        screenshot "forum_index.png"
+        click "Гайд. Форсинг для тех, кому некуда идти"
+        pause 1.0
+        screenshot "forum_thread.png"
+    testcase s_forcing:
+        run Start("ch1_forcing")
+        advance until screen "forcing" timeout 120
+        pause 6.0
+        screenshot "forcing.png"
+    testcase s_phone:
+        run Start("ch1_days")
+        advance until screen "timed_choice" timeout 120
+        pause 1.0
+        screenshot "phone_timed.png"
+    testcase s_room_ia:
+        run Start("ch1_room_inside")
+        advance until screen "timed_choice" timeout 200
+        screenshot "late.png"
+    testcase s_call:
+        run Start("ch1_call")
+        advance until screen "incoming_call" timeout 120
+        pause 3.0
+        screenshot "call.png"
