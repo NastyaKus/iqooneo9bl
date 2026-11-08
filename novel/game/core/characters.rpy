@@ -102,8 +102,8 @@ init -5 python:
         "childhood_photo", "vera_lamp", "pills_hand", "ia_bed", "window",
     ]
     NAS_SPRITES = {
-        "vera": ["neutral", "smile", "sad", "worried", "angry", "cry", "smoke"],
-        "ia": ["neutral", "smile", "sad", "empty", "creepy"],
+        "vera": ["neutral", "smile", "sad", "worried", "angry", "cry", "shocked"],
+        "ia": ["neutral", "smile", "sad", "creepy", "jealous", "playful", "frightened"],
     }
 
     for _n in NAS_BG:

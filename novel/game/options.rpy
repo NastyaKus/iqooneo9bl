@@ -55,6 +55,7 @@ init python:
     build.classify('**/thumbs.db', None)
     build.classify('game/**.rpy', None)
     build.classify('game/tl/None/**', None)
+    build.classify('game/dev/**', None)
     build.documentation('*.html')
     build.documentation('*.txt')
 
