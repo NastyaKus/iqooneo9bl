@@ -4,4 +4,3 @@ __pycache__/
 proxy-coach/config/user.json
 proxy-coach/build/
 proxy-coach/dist/
-*.spec

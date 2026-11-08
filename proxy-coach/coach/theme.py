@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import struct
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -114,20 +115,40 @@ def draw_hazard_stripes(p: QPainter, r: QRectF, color: QColor, step: float = 14,
 
 
 def app_icon() -> QIcon:
-    pm = QPixmap(64, 64)
+    from .config import bundle_dir
+
+    ico = bundle_dir() / "assets" / "icon.ico"
+    if ico.exists():
+        icon = QIcon(str(ico))
+        if icon.availableSizes():  # плагин ico мог не попасть в сборку — тогда рисуем сами
+            return icon
+    icon = QIcon()
+    for size in (16, 32, 64, 128):
+        icon.addPixmap(icon_pixmap(size))
+    return icon
+
+
+def icon_pixmap(size: int) -> QPixmap:
+    """Иконка: жёлтый скошенный шильдик с «P/». Рисуется кодом в любом размере."""
+    pm = QPixmap(size, size)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.fillPath(slanted_rect(QRectF(4, 8, 56, 48), 12), YELLOW)
+    k = size / 64
+    body = QRectF(2 * k, 8 * k, 60 * k, 48 * k)
+    p.fillPath(slanted_rect(body.translated(2 * k, 3 * k), 13 * k), BG)
+    p.fillPath(slanted_rect(body, 13 * k), YELLOW)
     p.setPen(BG)
-    p.setFont(font(30, "display", QFont.Weight.Black))
-    p.drawText(QRectF(4, 8, 56, 48), Qt.AlignmentFlag.AlignCenter, "P/")
+    p.setFont(font(31 * k, "display", QFont.Weight.Black, italic=True))
+    p.drawText(body, Qt.AlignmentFlag.AlignCenter, "P/")
     p.end()
-    return QIcon(pm)
+    return pm
 
 
-def make_ping_wavs() -> dict[str, Path]:
-    """Короткие синтезированные пинги (без внешних файлов), пишутся во временную папку."""
+def make_ping_wavs(volume: float = 1.0) -> dict[str, Path]:
+    """Короткие синтезированные пинги (без внешних файлов), пишутся во временную папку.
+    Громкость «запекается» в сам файл: winsound не умеет менять громкость."""
+    volume = max(0.0, min(1.0, volume))
     out_dir = Path(tempfile.gettempdir()) / "proxy_coach_sfx"
     out_dir.mkdir(exist_ok=True)
     specs = {
@@ -138,7 +159,7 @@ def make_ping_wavs() -> dict[str, Path]:
     rate = 44100
     paths = {}
     for name, notes in specs.items():
-        path = out_dir / f"{name}.wav"
+        path = out_dir / f"{name}_{int(volume * 100)}.wav"
         frames = bytearray()
         for freq, dur in notes:
             n = int(rate * dur)
@@ -146,7 +167,7 @@ def make_ping_wavs() -> dict[str, Path]:
                 env = min(1.0, i / 200) * (1 - i / n) ** 2
                 v = env * (0.6 * math.sin(2 * math.pi * freq * i / rate)
                            + 0.25 * math.sin(4 * math.pi * freq * i / rate))
-                frames += struct.pack("<h", int(v * 22000))
+                frames += struct.pack("<h", int(v * 22000 * volume))
         with wave.open(str(path), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
@@ -157,25 +178,49 @@ def make_ping_wavs() -> dict[str, Path]:
 
 
 class Sfx:
+    """Пинги. На Windows через встроенный winsound (не тащим в exe QtMultimedia с ffmpeg),
+    на других системах — через QSoundEffect, если он есть."""
+
     def __init__(self, volume: float = 0.6, enabled: bool = True):
         self.enabled = enabled
+        self.volume = volume
+        self.paths: dict[str, Path] = {}
         self.effects = {}
+        self._winsound = None
+        if sys.platform == "win32":
+            import winsound
+
+            self._winsound = winsound
+        self._load()
+
+    def _load(self) -> None:
         try:
+            if self._winsound:
+                self.paths = make_ping_wavs(self.volume)
+                return
             from PySide6.QtCore import QUrl
             from PySide6.QtMultimedia import QSoundEffect
 
             for name, path in make_ping_wavs().items():
                 e = QSoundEffect()
                 e.setSource(QUrl.fromLocalFile(str(path)))
-                e.setVolume(volume)
+                e.setVolume(self.volume)
                 self.effects[name] = e
         except Exception:  # noqa: BLE001 — без звука тоже работаем
-            self.effects = {}
+            self.effects, self.paths = {}, {}
 
     def set_volume(self, v: float) -> None:
+        self.volume = v
+        if self._winsound:
+            self._load()
         for e in self.effects.values():
             e.setVolume(v)
 
     def play(self, name: str) -> None:
-        if self.enabled and name in self.effects:
+        if not self.enabled:
+            return
+        if self._winsound and name in self.paths:
+            ws = self._winsound
+            ws.PlaySound(str(self.paths[name]), ws.SND_FILENAME | ws.SND_ASYNC | ws.SND_NODEFAULT)
+        elif name in self.effects:
             self.effects[name].play()
