@@ -1,7 +1,6 @@
 """Калибровщик: скриншот из боя → тянем рамки областей, пипеткой берём цвета, запоминаем портреты."""
 from __future__ import annotations
 
-import cv2
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen
@@ -13,12 +12,22 @@ from PySide6.QtWidgets import (
 from . import theme as T
 from .config import COLOR_NAMES, ROI_LABELS, ROI_NAMES, Config, roi_px
 from .detectors import FrameAnalyzer, portrait_hist
+from .imgops import bgr_to_hsv
 
 
 def bgr_to_qimage(img: np.ndarray) -> QImage:
     img = np.ascontiguousarray(img)
     h, w = img.shape[:2]
     return QImage(img.data, w, h, img.strides[0], QImage.Format.Format_BGR888).copy()
+
+
+def qimage_to_bgr(img: QImage) -> np.ndarray | None:
+    if img.isNull():
+        return None
+    img = img.convertToFormat(QImage.Format.Format_BGR888)
+    w, h, stride = img.width(), img.height(), img.bytesPerLine()
+    arr = np.frombuffer(img.constBits(), np.uint8, count=stride * h).reshape(h, stride)
+    return np.ascontiguousarray(arr[:, : w * 3].reshape(h, w, 3))
 
 
 class Canvas(QWidget):
@@ -234,8 +243,7 @@ class CalibratorDialog(QDialog):
     def _open(self):
         path, _ = QFileDialog.getOpenFileName(self, "Скриншот", "", "Картинки (*.png *.jpg *.jpeg *.bmp)")
         if path:
-            data = np.fromfile(path, dtype=np.uint8)  # работает и с кириллицей в пути
-            img = cv2.imdecode(data, cv2.IMREAD_COLOR)
+            img = qimage_to_bgr(QImage(path))
             if img is not None:
                 self.canvas.set_frame(img)
                 self._refresh()
@@ -251,7 +259,7 @@ class CalibratorDialog(QDialog):
             return
         f = self.canvas.frame
         patch = f[max(0, y - 2):y + 3, max(0, x - 2):x + 3]
-        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+        hsv = bgr_to_hsv(patch).reshape(-1, 3)
         h, s, v = (int(np.median(hsv[:, i])) for i in range(3))
         lo = [(h - 9) % 180, max(40, s - 80), max(60, v - 70)]
         hi = [(h + 9) % 180, 255, 255]
@@ -273,7 +281,8 @@ class CalibratorDialog(QDialog):
         obs = FrameAnalyzer(self.cfg).analyze(self.canvas.frame, 0.0)
         known = ", ".join(T.CHARACTERS[k]["full"] for k in (self.cfg.data.get("portraits") or {})) or "нет"
         lines = [
-            f"бой (HP врага):  {'да' if obs.in_combat_raw else 'нет'}  [полоса {obs.hp_ratio * 100:.0f}%]",
+            f"бой (твоя HP):   {'да' if obs.in_combat_raw else 'нет'}  [полоса {obs.team_hp * 100:.0f}%]",
+            f"босс сверху:     {'да' if obs.boss_hp >= self.cfg.th['boss_hp_fill'] else 'нет'}  [{obs.boss_hp * 100:.0f}%]",
             f"оглушение:       {obs.daze * 100:.0f}%" if obs.daze is not None else "оглушение:       —",
             f"жёлтый в зоне:   {obs.flash_ratio:.3f}",
             f"ульта:           {obs.ult_score:.2f}  {'ГОТОВА' if obs.ult_ready else ''}",

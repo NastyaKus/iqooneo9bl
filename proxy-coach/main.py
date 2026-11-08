@@ -24,7 +24,6 @@ def close_splash() -> None:
 def selftest(win: Launcher) -> int:
     import numpy as np
 
-    import cv2
     import mss
 
     from coach.detectors import FrameAnalyzer
@@ -35,7 +34,7 @@ def selftest(win: Launcher) -> int:
     eng = RotationEngine(win.cfg.th)
     eng.update(obs)
     eng.view(1.0)
-    parts = [f"opencv {cv2.__version__}", f"mss {mss.__version__}"]
+    parts = [f"numpy {np.__version__}", f"mss {mss.__version__}"]
     if sys.platform == "win32":  # проверяем, что виндовый бэкенд pynput попал в сборку
         from pynput import keyboard
 

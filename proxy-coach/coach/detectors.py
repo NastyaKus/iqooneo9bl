@@ -6,15 +6,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-import cv2
 import numpy as np
 
 from .config import Config, roi_px
+from .imgops import bgr_to_hsv, correl, hs_hist
 
 
 def hsv_mask(img_bgr: np.ndarray, lo, hi) -> np.ndarray:
     """Булева маска пикселей в HSV-диапазоне. Если lo[0] > hi[0], оттенок переходит через 0."""
-    hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
+    hsv = bgr_to_hsv(img_bgr)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     sv = (s >= lo[1]) & (s <= hi[1]) & (v >= lo[2]) & (v <= hi[2])
     if lo[0] <= hi[0]:
@@ -56,7 +56,7 @@ def brightness_score(img_bgr: np.ndarray) -> float:
     """0..1: насколько область яркая и насыщенная (готовая ульта светится)."""
     if img_bgr.size == 0:
         return 0.0
-    hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV).astype(np.float32) / 255.0
+    hsv = bgr_to_hsv(img_bgr).astype(np.float32) / 255.0
     s, v = hsv[..., 1], hsv[..., 2]
     # верхние 25% пикселей: иконка маленькая, фон вокруг тёмный
     score = np.sort((0.35 * s + 0.65 * v).ravel())
@@ -65,23 +65,20 @@ def brightness_score(img_bgr: np.ndarray) -> float:
 
 
 def portrait_hist(img_bgr: np.ndarray) -> list[float]:
-    hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
-    hist = cv2.calcHist([hsv], [0, 1], None, [18, 8], [0, 180, 0, 256])
-    cv2.normalize(hist, hist, alpha=1.0, norm_type=cv2.NORM_L1)
-    return hist.flatten().astype(float).tolist()
+    return hs_hist(img_bgr).astype(float).tolist()
 
 
 def match_portrait(img_bgr: np.ndarray, refs: dict[str, list[float]]) -> tuple[str | None, float]:
     """Лучший эталон портрета по корреляции гистограмм. refs: имя -> hist."""
     if not refs or img_bgr.size == 0:
         return None, 0.0
-    cur = np.asarray(portrait_hist(img_bgr), dtype=np.float32)
+    cur = hs_hist(img_bgr)
     best, best_score = None, -1.0
     for name, ref in refs.items():
         r = np.asarray(ref, dtype=np.float32)
         if r.shape != cur.shape:
             continue
-        score = float(cv2.compareHist(cur, r, cv2.HISTCMP_CORREL))
+        score = correl(cur, r)
         if score > best_score:
             best, best_score = name, score
     return best, best_score
@@ -120,7 +117,8 @@ class FlashDetector:
 class Observation:
     t: float
     in_combat_raw: bool = False
-    hp_ratio: float = 0.0
+    team_hp: float = 0.0  # заполненность твоей полосы HP (есть только в бою)
+    boss_hp: float = 0.0  # полоса HP босса сверху (у обычных врагов её нет)
     daze: float | None = None
     flash: bool = False
     flash_ratio: float = 0.0
@@ -154,13 +152,15 @@ class FrameAnalyzer:
         cfg, th, col = self.cfg, self.cfg.th, self.cfg.colors
         obs = Observation(t=t)
 
-        # HP-полоса убывает справа налево, поэтому мерим её как полосу от левого края:
-        # случайные красные пятна (колонны, эффекты) не дают ложный «бой»
-        hp = bar_fill(crops["enemy_hp"], col["enemy_hp"]["lo"], col["enemy_hp"]["hi"], th["daze_column_fill"])
-        obs.hp_ratio = hp
-        obs.in_combat_raw = hp >= th["combat_hp_fill"]
+        # Бой = на экране боевой HUD с твоей полосой HP (сверху слева, рядом с портретом).
+        # Полосы меряем «от левого края»: случайные пятна цвета (колонны, эффекты) не считаются.
+        cf = th["daze_column_fill"]
+        obs.team_hp = bar_fill(crops["team_hp"], col["team_hp"]["lo"], col["team_hp"]["hi"], cf)
+        obs.in_combat_raw = obs.team_hp >= th["combat_hp_fill"]
 
-        if obs.in_combat_raw:
+        # Оглушение видно только у босса/элитки: у них полоса HP и daze сверху по центру.
+        obs.boss_hp = bar_fill(crops["enemy_hp"], col["enemy_hp"]["lo"], col["enemy_hp"]["hi"], cf)
+        if obs.in_combat_raw and obs.boss_hp >= th["boss_hp_fill"]:
             d = col["enemy_daze"]
             obs.daze = bar_fill(crops["enemy_daze"], d["lo"], d["hi"], th["daze_column_fill"])
 

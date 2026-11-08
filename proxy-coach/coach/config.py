@@ -13,17 +13,18 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROI_NAMES = ("enemy_hp", "enemy_daze", "assist_flash", "ult_icon", "active_portrait")
+ROI_NAMES = ("team_hp", "enemy_hp", "enemy_daze", "assist_flash", "ult_icon", "active_portrait")
 
 ROI_LABELS = {
-    "enemy_hp": "Полоса HP врага",
-    "enemy_daze": "Полоса оглушения (daze)",
+    "team_hp": "Твоя полоса HP (бой)",
+    "enemy_hp": "HP босса (сверху)",
+    "enemy_daze": "Оглушение босса",
     "assist_flash": "Зона жёлтой вспышки",
     "ult_icon": "Иконка ульты",
     "active_portrait": "Портрет активного",
 }
 
-COLOR_NAMES = ("enemy_hp", "enemy_daze", "assist_flash")
+COLOR_NAMES = ("team_hp", "enemy_hp", "enemy_daze", "assist_flash")
 
 
 def bundle_dir() -> Path:

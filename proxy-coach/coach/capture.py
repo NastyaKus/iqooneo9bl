@@ -136,7 +136,7 @@ class DemoSimulator(QObject):
         if el < 1.5:  # секунда «вне боя»
             self.observed.emit(obs)
             return
-        obs.in_combat_raw, obs.hp_ratio = True, 0.9
+        obs.in_combat_raw, obs.team_hp, obs.boss_hp = True, 1.0, 0.9
         ct = el - 1.5 - self.cycle_t0  # время в текущем цикле
         events: list[Signal] = []  # «нажатия» отправляем после кадра, когда портрет уже сменился
 

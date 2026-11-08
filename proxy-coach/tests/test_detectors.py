@@ -1,4 +1,7 @@
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 from coach.config import Config
 from coach.detectors import FlashDetector, FrameAnalyzer, bar_fill, mask_ratio, match_portrait, portrait_hist
@@ -68,6 +71,9 @@ def test_full_frame_analysis():
         x, y, w, h = cfg.rois[name]
         x0, y0, ww, hh = int(x * W), int(y * H), int(w * W), int(h * H)
         frame[y0:y0 + hh, x0:x0 + int(ww * fill)] = color
+    paint("team_hp", (60, 230, 140))  # зелёная полоса HP своего персонажа
+    obs = FrameAnalyzer(cfg).analyze(frame, 1.0)
+    assert obs.in_combat_raw and obs.daze is None  # обычные враги: оглушения сверху нет
     paint("enemy_hp", RED)
     paint("enemy_daze", ORANGE, 0.6)
     obs = FrameAnalyzer(cfg).analyze(frame, 1.0)
@@ -86,3 +92,28 @@ def test_red_pillar_is_not_an_hp_bar():
     assert bar_fill(img, lo, hi) == 0.0
     low_hp = bar(0.12, color=RED)  # у врага 12% HP — бой всё равно виден
     assert abs(bar_fill(low_hp, lo, hi) - 0.12) < 0.01
+
+
+FIX = Path(__file__).resolve().parent / "fixtures"
+
+
+def load_2560(name):
+    """Скрины прислал игрок в 1280x540; растягиваем до 2560x1080, как его экран."""
+    img = Image.open(FIX / name).convert("RGB").resize((2560, 1080), Image.Resampling.BICUBIC)
+    return np.ascontiguousarray(np.asarray(img)[..., ::-1])  # RGB -> BGR, как с экрана
+
+
+def test_real_combat_screenshot():
+    cfg = Config(user_path="/nonexistent/user.json")
+    obs = FrameAnalyzer(cfg).analyze(load_2560("combat_lucia.jpg"), 0.0)
+    assert obs.in_combat_raw
+    assert obs.daze is None  # бой с обычными врагами, полосы босса нет
+    assert not obs.ult_ready  # ульта на скрине серая
+    assert obs.active == "lucia"
+
+
+def test_real_town_screenshot_is_not_combat():
+    cfg = Config(user_path="/nonexistent/user.json")
+    obs = FrameAnalyzer(cfg).analyze(load_2560("town.jpg"), 0.0)
+    assert not obs.in_combat_raw
+    assert obs.active is None

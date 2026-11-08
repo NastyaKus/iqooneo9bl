@@ -253,7 +253,8 @@ class OverlayPainter:
         vals = {}
         if obs:
             vals = {
-                "enemy_hp": f"hp {obs.hp_ratio * 100:.0f}%",
+                "team_hp": f"hp {obs.team_hp * 100:.0f}%" + ("  БОЙ" if obs.in_combat_raw else ""),
+                "enemy_hp": f"boss {obs.boss_hp * 100:.0f}%",
                 "enemy_daze": f"daze {obs.daze:.2f}" if obs.daze is not None else "daze —",
                 "assist_flash": f"yellow {obs.flash_ratio:.3f}" + ("  FLASH" if obs.flash else ""),
                 "ult_icon": f"ult {obs.ult_score:.2f}" + ("  READY" if obs.ult_ready else ""),

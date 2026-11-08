@@ -64,8 +64,10 @@ def test_lucia_warning_and_leave_combat():
     assert all(h.id != "lucia" for h in e.view(12).hints)
     run(e, 12, 32, in_combat_raw=True, daze=0.1)  # осталось меньше 5 с
     assert any(h.id == "lucia" for h in e.view(32).hints)
-    run(e, 32, 36, in_combat_raw=False)
-    assert e.state == State.IDLE and not e.view(36).hints
+    run(e, 32, 36, in_combat_raw=False)  # ульта/катсцена прячет HUD — бой ещё не кончился
+    assert e.state != State.IDLE
+    run(e, 36, 40, in_combat_raw=False)
+    assert e.state == State.IDLE and not e.view(40).hints
 
 
 def test_disabled_hints_are_hidden():
