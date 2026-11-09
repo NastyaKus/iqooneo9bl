@@ -208,3 +208,23 @@ def main():
 if __name__ == "__main__":
     random.seed(1311)
     main()
+
+
+def mirror_phone():
+    """Мобильный вариант GUI ищет картинки в gui/phone/... — дублируем недостающие."""
+    import shutil
+    for dirpath, _, files in os.walk(GUI):
+        rel = os.path.relpath(dirpath, GUI)
+        if rel.split(os.sep)[0] == "phone":
+            continue
+        for fn in files:
+            if not fn.endswith(".png"):
+                continue
+            dst = os.path.join(GUI, "phone", rel, fn)
+            if not os.path.exists(dst):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(os.path.join(dirpath, fn), dst)
+
+
+if __name__ == "__main__":
+    mirror_phone()

@@ -182,3 +182,40 @@ testsuite ch1_end:
         run Start("ch1_call")
         advance until eval _autotest_done timeout 300
         $ print("[autotest] END OK")
+
+## Все меню (запускать и с RENPY_VARIANT="small phone touch mobile android"): renpy.sh novel test menus
+testsuite menus:
+    setup:
+        $ _test.screenshot_directory = "/tmp/claude-0/-home-user-iqooneo9bl/59427f12-dd4e-5951-ae58-8a1722d877f7/scratchpad/shots"
+    before testcase:
+        if not screen "main_menu":
+            advance until screen "main_menu" timeout 60
+    testcase m_main:
+        run ShowMenu("preferences")
+        pause 1.0
+        screenshot "prefs.png"
+        run ShowMenu("load")
+        pause 1.0
+        screenshot "load.png"
+        run ShowMenu("about")
+        pause 1.0
+        screenshot "about.png"
+        run Return()
+        pause 0.5
+        screenshot "main.png"
+    testcase m_ingame:
+        $ autotest_enable(21)
+        run Start("ch1_vera_kitchen")
+        advance repeat 6
+        pause 1.0
+        screenshot "ingame.png"
+        run ShowMenu("save")
+        pause 1.0
+        screenshot "save.png"
+        run ShowMenu("history")
+        pause 1.0
+        screenshot "history.png"
+        run ShowMenu("preferences")
+        pause 1.0
+        run Return()
+        $ print("[autotest] MENUS OK")
