@@ -74,6 +74,7 @@ label ch2_seraph_read:
     jump ch2_seraph_loop
 
 label ch2_seraph_after:
+    play music m_dread fadein 5.0 volume 0.45
     play amb2 a_inner fadein 3.0 volume 0.4
     show ia neutral at pos_right, ghost(0.6)
     with Dissolve(1.5)

@@ -1,6 +1,6 @@
 ## Сцена 9 — «Первое января». Финал главы 2.
 
-image hand_text = Text("я тоже хочу жить", font="fonts/Caveat-Regular.ttf", size=64, color="#1d1d1d", outlines=[(1, "#00000033", 0, 0)])
+image hand_text = Text("я тоже\nхочу жить", font="fonts/Caveat-Regular.ttf", size=84, color="#22263a", line_spacing=-12, text_align=0.5)
 
 screen ch2_continue():
     modal True
@@ -57,9 +57,9 @@ label ch2_floor:
     window hide
     scene cg hand
     show hand_text:
-        xalign 0.5 yalign 0.5 rotate -7 alpha 0.0
+        anchor (0.5, 0.5) xpos 0.45 ypos 0.56 rotate -15 alpha 0.0
         pause 1.2
-        ease 2.0 alpha 0.92
+        ease 2.0 alpha 0.88
     with Dissolve(2.0)
     pause 3.5
     window auto

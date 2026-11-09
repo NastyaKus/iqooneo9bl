@@ -9,6 +9,7 @@ label ch2_rounds:
     with slowdiss
     play amb a_room_tone fadein 2.0
 
+    play music m_mirror fadein 6.0 volume 0.55
     "Я просыпаюсь от гудков."
     "Коротких. Частых. «Пи. Пи. Пи». Так гудит телефон, когда трубку сняли и забыли положить."
     "Звук идёт из прихожей. От бабушкиного телефона. Дискового, на тумбочке, под кружевной салфеткой."
@@ -219,6 +220,7 @@ label ch2_mirror:
     play sound s_heartbeat_fast
     "Совсем чуть-чуть. Уголками губ. Мягко, нежно. Так улыбается Ия."
     "Я отшатываюсь."
+    stop music fadeout 2.0
 
     show ia neutral at pos_center
     with Dissolve(0.4)

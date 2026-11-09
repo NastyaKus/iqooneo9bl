@@ -26,17 +26,12 @@
 - Нет: стола крупным планом (`bg desk`) — не используется.
 
 ## Звук
-Музыка — Kevin MacLeod (incompetech.com), лицензия Creative Commons BY 4.0:
-- title — «Ossuary 6 - Air»
-- apartment — «Long Note Two» (обрезано до 5 мин)
-- dread — «Long Note Three»
-- vera — «Heartbreaking»
-- night — «Lightless Dawn» (обрезано до 5 мин)
-- ia — **«Felt Winter» — общая тема Ии на всю игру, сделал Кирилл**
-- ia_first — **«Fragile Tenderness» — первое появление Ии (CG на бабушкиной кровати), сделал Кирилл**
-- memory — «At Rest»
-- dark — «Gathering Darkness»
-Эффекты и эмбиенты (дождь, холодильник, гул, сердцебиение, SMS, звонок, скрип, шёпот, звон в ушах и т.д.) синтезированы `tools/make_sfx.py`.
+Вся музыка — **Кирилл** (Suno по промптам из MUSIC_PROMPTS.md + его темы Ии):
+- title (главное меню), apartment, night, vera, memory, dread, dark, cemetery, newyear, mirror
+- ia — «Felt Winter», общая тема Ии
+- ia_first — «Fragile Tenderness», первое появление Ии (CG на бабушкиной кровати)
+Kevin MacLeod больше не используется.
+Эффекты и эмбиенты синтезированы `tools/make_sfx.py` (гл.2: куранты, бенгальский огонь, стекло, батарея, телевизор, вороны).
 
 ## Счётчики после главы 1 (что на что влияет)
 - `ia_pts` растёт: форсинг, ложь Вере/Серафиму, отказ от людей, выполнение первой просьбы, игнор звонка.

@@ -2,7 +2,7 @@
 
 define config.name = _("Нас двое")
 define gui.show_name = False
-define config.version = "0.1-ch1"
+define config.version = "0.2-ch2"
 
 define gui.about = _p("""
 Личная визуальная новелла. Не для распространения.
@@ -19,6 +19,8 @@ define build.name = "nasdvoe"
 define config.has_sound = True
 define config.has_music = True
 define config.has_voice = False
+
+define config.main_menu_music = "audio/music/title.ogg"
 
 define config.enter_transition = Dissolve(.4)
 define config.exit_transition = Dissolve(.4)
