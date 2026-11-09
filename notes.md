@@ -32,7 +32,8 @@
 - dread — «Long Note Three»
 - vera — «Heartbreaking»
 - night — «Lightless Dawn» (обрезано до 5 мин)
-- ia — «Ossuary 5 - Rest»
+- ia — **«Felt Winter» — общая тема Ии на всю игру, сделал Кирилл**
+- ia_first — **«Fragile Tenderness» — первое появление Ии (CG на бабушкиной кровати), сделал Кирилл**
 - memory — «At Rest»
 - dark — «Gathering Darkness»
 Эффекты и эмбиенты (дождь, холодильник, гул, сердцебиение, SMS, звонок, скрип, шёпот, звон в ушах и т.д.) синтезированы `tools/make_sfx.py`.

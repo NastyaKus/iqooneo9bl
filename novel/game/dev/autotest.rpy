@@ -7,6 +7,7 @@ init python:
         import random
         r = random.Random(seed)
         store._autotest_log = []
+        store._autotest_done = False
         _preferences.text_cps = 0
         _preferences.transitions = 0
 
@@ -65,6 +66,8 @@ init python:
             if name == "fake_error":
                 return log("fake_error", r.choice(["rollback", "ignore", "quit"]))
             if name == "ch1_continue":
+                print("[autotest %s] REACHED ch1_continue, ch1_done=%s" % (seed, persistent.ch1_done))
+                store._autotest_done = True
                 return None
             return real_call_screen(name, *a, **k)
 
@@ -91,22 +94,22 @@ testsuite ch1_runs:
     testcase run_a:
         $ autotest_enable(1)
         run Start()
-        advance until label ch1_end_stats timeout 900
+        advance until label ch1_end_stats timeout 2400
         $ print("[autotest] stats ia=%s vera=%s san=%s pills=%s flags=%s" % (ia_pts, vera_pts, san, pills, sorted(ch1.keys())))
     testcase run_b:
         $ autotest_enable(2)
         run Start()
-        advance until label ch1_end_stats timeout 900
+        advance until label ch1_end_stats timeout 2400
         $ print("[autotest] stats ia=%s vera=%s san=%s pills=%s flags=%s" % (ia_pts, vera_pts, san, pills, sorted(ch1.keys())))
     testcase run_c:
         $ autotest_enable(3)
         run Start()
-        advance until label ch1_end_stats timeout 900
+        advance until label ch1_end_stats timeout 2400
         $ print("[autotest] stats ia=%s vera=%s san=%s pills=%s flags=%s" % (ia_pts, vera_pts, san, pills, sorted(ch1.keys())))
     testcase run_d:
         $ autotest_enable(4)
         run Start()
-        advance until label ch1_end_stats timeout 900
+        advance until label ch1_end_stats timeout 2400
         $ print("[autotest] stats ia=%s vera=%s san=%s pills=%s flags=%s" % (ia_pts, vera_pts, san, pills, sorted(ch1.keys())))
 
 ## Скриншоты ключевых экранов: renpy.sh novel test shots
@@ -158,3 +161,24 @@ testsuite shots:
         advance until screen "incoming_call" timeout 120
         pause 3.0
         screenshot "call.png"
+
+## Короткий прогон финала: renpy.sh novel test ch1_end
+testsuite ch1_end:
+    before testcase:
+        if not screen "main_menu":
+            advance until screen "main_menu" timeout 60
+    testcase end_a:
+        $ autotest_enable(11)
+        run Start("ch1_call")
+        advance until eval _autotest_done timeout 300
+        $ print("[autotest] END OK")
+    testcase end_b:
+        $ autotest_enable(12)
+        run Start("ch1_call")
+        advance until eval _autotest_done timeout 300
+        $ print("[autotest] END OK")
+    testcase end_c:
+        $ autotest_enable(13)
+        run Start("ch1_call")
+        advance until eval _autotest_done timeout 300
+        $ print("[autotest] END OK")

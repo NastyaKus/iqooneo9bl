@@ -143,7 +143,7 @@ label ch1_room_inside:
     "Я поднимаю голову."
 
     window hide
-    play music m_ia fadein 4.0 volume 0.55
+    play music m_ia_first fadein 3.0 volume 0.75
     scene cg ia_bed
     with Dissolve(3.0)
     pause 2.0
