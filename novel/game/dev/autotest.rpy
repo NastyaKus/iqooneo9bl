@@ -219,3 +219,51 @@ testsuite menus:
         pause 1.0
         run Return()
         $ print("[autotest] MENUS OK")
+
+## Свои экраны на телефоне: RENPY_VARIANT="small phone touch mobile android" renpy.sh novel test ui
+testsuite ui:
+    setup:
+        $ _test.screenshot_directory = "/tmp/claude-0/-home-user-iqooneo9bl/59427f12-dd4e-5951-ae58-8a1722d877f7/scratchpad/shots"
+        $ _preferences.text_cps = 0
+    before testcase:
+        if not screen "main_menu":
+            run MainMenu(confirm=False)
+        advance until screen "main_menu" timeout 60
+    testcase u_forum:
+        run Start("ch1_forum_loop")
+        pause 1.5
+        screenshot "u_forum.png"
+        click "Лиза. Дневник (почти два года)"
+        pause 1.0
+        screenshot "u_thread.png"
+    testcase u_compose:
+        run Start("ch1_forum_after")
+        advance until screen "forum_compose" timeout 60
+        pause 2.0
+        screenshot "u_compose.png"
+    testcase u_explore:
+        run Start("ch1_room_explore")
+        pause 1.5
+        screenshot "u_explore.png"
+    testcase u_sms:
+        run Start("ch1_days")
+        advance until screen "timed_choice" timeout 120
+        pause 1.0
+        screenshot "u_sms.png"
+    testcase u_forcing:
+        run Start("ch1_forcing")
+        advance until screen "timed_choice" timeout 120
+        pause 1.0
+        screenshot "u_choice.png"
+    testcase u_call:
+        run Start("ch1_call")
+        advance until screen "incoming_call" timeout 120
+        pause 3.0
+        screenshot "u_call.png"
+    testcase u_notebook:
+        $ persistent.player_name = "Кирилл"
+        run Start("ch1_notebook")
+        advance until screen "notebook" timeout 120
+        pause 9.0
+        screenshot "u_notebook.png"
+        $ print("[autotest] UI OK")

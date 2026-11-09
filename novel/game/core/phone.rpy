@@ -47,12 +47,12 @@ init python:
 
 style phone_text is text:
     font "fonts/PTSans-Regular.ttf"
-    size 27
+    size 34
     color "#d6d6d6"
 
 style phone_meta is text:
     font "fonts/PTMono-Regular.ttf"
-    size 18
+    size 22
     color "#777777"
 
 style phone_head is text:
@@ -70,8 +70,8 @@ screen phone():
     zorder 5
     fixed:
         xysize (620, 1000)
-        xpos 70 ypos 26
-        at phone_in, Transform(zoom=0.78)
+        xpos 50 ypos 10
+        at phone_in, Transform(zoom=0.86)
 
         add "images/fx/phone.png"
 
@@ -139,15 +139,15 @@ screen incoming_call(who, seconds, whisper=None, whisper_delay=2.5, clock="03:12
             left_bar Solid("#9a9a9a") right_bar Solid("#2a2a2a")
 
         textbutton "ответить":
-            xpos 110 ypos 720 anchor (0.5, 0.5)
-            padding (34, 22)
+            xpos 190 ypos 720 anchor (0.5, 0.5)
+            padding (24, 22)
             background Solid("#3d3d3d") hover_background Solid("#5a5a5a")
             text_style "phone_head"
             action Return("answer")
 
         textbutton "сбросить":
-            xpos 510 ypos 720 anchor (0.5, 0.5)
-            padding (34, 22)
+            xpos 430 ypos 720 anchor (0.5, 0.5)
+            padding (24, 22)
             background Solid("#1d1d1d") hover_background Solid("#333333")
             text_style "phone_head"
             action Return("decline")

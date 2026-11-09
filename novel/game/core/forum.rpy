@@ -26,12 +26,12 @@ init python:
 
 style forum_text is text:
     font "fonts/PTSans-Regular.ttf"
-    size 27
+    size 34
     color "#1e1e1e"
     line_spacing 4
 
 style forum_small is forum_text:
-    size 20
+    size 25
     color "#4a4a4a"
 
 style forum_bold is forum_text:
@@ -50,7 +50,7 @@ style forum_btn is button:
 
 style forum_btn_text is forum_text:
     font "fonts/PTSans-Bold.ttf"
-    size 24
+    size 30
     color "#111111"
 
 transform browser_in:
@@ -87,32 +87,46 @@ screen forum_index(ids, seen=(), header="Попутчики › Тульпово
     zorder 15
     use browser_frame("http://poputchiki-forum.ru/viewforum.php?f=3", "Попутчики :: Тульповодство — Mozilla Firefox"):
         frame:
-            xfill True yfill True padding (60, 40)
+            xfill True yfill True padding (60, 30)
             background Solid("#c4c4c4")
             vbox:
-                spacing 18
-                text "ПОПУТЧИКИ" style "forum_bold" size 56 color "#2a2a2a"
-                text "форум о тульпах, осознанных снах и внутренних собеседниках · с 2011 года" style "forum_small"
-                null height 6
+                spacing 14
+                hbox:
+                    xfill True
+                    vbox:
+                        spacing 6
+                        text "ПОПУТЧИКИ" style "forum_bold" size 56 color "#2a2a2a"
+                        text "форум о тульпах, осознанных снах и внутренних собеседниках · с 2011 года" style "forum_small"
+                    if closable:
+                        textbutton "Закрыть вкладку ×":
+                            style "forum_btn" text_style "forum_btn_text"
+                            xalign 1.0 yalign 0.5
+                            action Return("close")
                 text header style "forum_bold" size 30
                 add Solid("#8a8a8a") xysize (1700, 2)
-                for tid in ids:
-                    $ th = FORUM[tid]
-                    hbox:
-                        spacing 24
-                        text ("×" if th.get("locked") else ("•" if tid not in seen else "·")) style "forum_bold" min_width 40
-                        vbox:
-                            spacing 2
-                            textbutton th["title"]:
-                                style "default" padding (0, 0)
-                                text_style "forum_link"
-                                text_color ("#5a5a5a" if tid in seen else "#1a1a1a")
-                                action Return(tid)
-                            text "%s · ответов: %d · %s" % (th["author"], max(0, len(th["posts"]) - 1), th.get("date", "")) style "forum_small"
-                    add Solid("#adadad") xysize (1700, 1)
-                null height 10
-                if closable:
-                    textbutton "Закрыть вкладку" style "forum_btn" text_style "forum_btn_text" action Return("close")
+                viewport:
+                    xfill True
+                    ysize 600
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 14
+                        for tid in ids:
+                            $ th = FORUM[tid]
+                            hbox:
+                                spacing 24
+                                text ("×" if th.get("locked") else ("•" if tid not in seen else "·")) style "forum_bold" min_width 40
+                                vbox:
+                                    spacing 2
+                                    textbutton th["title"]:
+                                        style "default" padding (0, 6)
+                                        text_style "forum_link"
+                                        text_color ("#5a5a5a" if tid in seen else "#1a1a1a")
+                                        action Return(tid)
+                                    text "%s · ответов: %d · %s" % (th["author"], max(0, len(th["posts"]) - 1), th.get("date", "")) style "forum_small"
+                            add Solid("#adadad") xysize (1660, 1)
+                        null height 40
 
 screen forum_thread(tid):
     modal True
