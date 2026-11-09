@@ -1,12 +1,15 @@
-## Звуки и музыка. Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0; темы Ии — Кирилл. См. notes.md.
-## Эффекты и эмбиенты синтезированы tools/make_sfx.py.
+## Сгенерировано tools/gen_audio_defs.py — не редактировать руками.
+## Музыка — Кирилл (Suno) и его темы Ии; эффекты — tools/make_sfx.py.
 
 define audio.m_apartment = "audio/music/apartment.ogg"
+define audio.m_cemetery = "audio/music/cemetery.ogg"
 define audio.m_dark = "audio/music/dark.ogg"
 define audio.m_dread = "audio/music/dread.ogg"
 define audio.m_ia = "audio/music/ia.ogg"
 define audio.m_ia_first = "audio/music/ia_first.ogg"
 define audio.m_memory = "audio/music/memory.ogg"
+define audio.m_mirror = "audio/music/mirror.ogg"
+define audio.m_newyear = "audio/music/newyear.ogg"
 define audio.m_night = "audio/music/night.ogg"
 define audio.m_title = "audio/music/title.ogg"
 define audio.m_vera = "audio/music/vera.ogg"

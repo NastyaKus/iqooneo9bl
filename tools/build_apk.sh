@@ -18,7 +18,8 @@ mkdir -p "$DEST"
 [ -f "$ROOT/novel/game/gui/textbox.png" ] || python3 "$ROOT/tools/make_gui.py"
 [ -f "$ROOT/novel/game/audio/sfx/sms.ogg" ] || python3 "$ROOT/tools/make_sfx.py"
 
-# Проверка скриптов.
+# Аудио-имена и проверка скриптов.
+python3 "$ROOT/tools/gen_audio_defs.py"
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$SDK/renpy.sh" "$ROOT/novel" lint
 
 # Сборка.

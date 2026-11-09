@@ -287,3 +287,27 @@ testsuite ch2_runs:
         $ autotest_enable(32)
         run Start("ch2_start")
         advance until eval autotest_done timeout 1500
+
+
+## Финал главы 2 + мостик: renpy.sh novel test ch2_end
+testsuite ch2_end:
+    before testcase:
+        if not screen "main_menu":
+            advance until screen "main_menu" timeout 60
+    testcase e2_bridge:
+        $ autotest_enable(41)
+        run Start("ch2_start")
+        advance until eval (store.ch2.get("hid_notebook_pages")) timeout 300
+        $ print("[autotest] BRIDGE OK")
+    testcase e2_a:
+        $ autotest_enable(42)
+        run Start("ch2_newyear")
+        advance until eval autotest_done timeout 600
+    testcase e2_b:
+        $ autotest_enable(43)
+        run Start("ch2_newyear")
+        advance until eval autotest_done timeout 600
+    testcase e2_c:
+        $ autotest_enable(44)
+        run Start("ch2_newyear")
+        advance until eval autotest_done timeout 600

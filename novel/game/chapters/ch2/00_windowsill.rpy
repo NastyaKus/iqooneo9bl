@@ -15,7 +15,7 @@ label ch2_start:
     stop amb2 fadeout 1.0
     pause 1.0
     $ chapter_card("ГЛАВА ВТОРАЯ", "Голос", "декабрь 2013")
-    jump ch2_windowsill
+    jump ch2_seventh
 
 label ch2_windowsill:
     $ date_card("8 декабря 2013, воскресенье", "11:20")
