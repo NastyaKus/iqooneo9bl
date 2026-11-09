@@ -38,6 +38,8 @@ define iyq = Character(" ", who_style="nas_ia_who", what_style="nas_ia_what", wh
 define iyp = Character("Ия", who_style="nas_ia_who", what_style="nas_ia_what", what_textshader="jitter:u__jitter=1.2,1.2", ctc=None)
 
 define mom = Character("Мама", who_color="#9c9c9c", what_prefix="— ")
+define galya = Character("Тётя Галя", who_color="#9a9a9a", what_prefix="— ")
+define cashier = Character("Кассирша", who_color="#8a8a8a", what_prefix="— ")
 define unk = Character("???", who_color="#8a8a8a", what_prefix="— ")
 define nvl_n = Character(None, kind=nvl)
 
@@ -53,8 +55,9 @@ default ia_voice = "тихий"     # тихий / звонкий / хрипло
 default ia_nature = "нежная"   # нежная / насмешливая / серьёзная
 default ia_origin = "сон"      # сон / детство / ниоткуда
 
-## флаги главы 1
+## флаги главы 1 и 2
 default ch1 = {}
+default ch2 = {}
 
 init python:
     def add(ia=0, vera=0, sanity=0, pill=0):
@@ -67,7 +70,10 @@ init python:
         store.ch1[name] = value
 
     def has(name):
-        return store.ch1.get(name, False)
+        return store.ch1.get(name, False) or store.ch2.get(name, False)
+
+    def flag2(name, value=True):
+        store.ch2[name] = value
 
 ## ---------------------------------------------------------------- картинки
 ## Арт подкладывается в images/bg, images/sprites, images/cg.
@@ -89,21 +95,26 @@ init -5 python:
 
     def _nas_placeholder_sprite(who, label):
         return Fixed(
-            "images/placeholder/silhouette_%s.png" % who,
+            "images/placeholder/silhouette_%s.png" % ("ia" if who == "ia" else "vera"),
             Text(label, font="fonts/PTMono-Regular.ttf", size=28, color="#7a7a7a", xalign=0.5, ypos=760),
             xysize=(760, 1040),
         )
 
     NAS_BG = [
         "room_night", "room_day", "kitchen", "hallway", "grandma_room",
-        "stairwell", "yard", "street", "ward", "desk",
+        "stairwell", "yard", "street", "ward",
+        # глава 2
+        "cemetery", "room_newyear", "kitchen_night", "sokolov_kitchen", "shop",
     ]
     NAS_CG = [
         "childhood_photo", "vera_lamp", "pills_hand", "ia_bed", "window",
+        # глава 2
+        "ia_windowsill", "grave", "newyear", "doorway", "hand",
     ]
     NAS_SPRITES = {
-        "vera": ["neutral", "smile", "sad", "worried", "angry", "cry", "shocked"],
-        "ia": ["neutral", "smile", "sad", "creepy", "jealous", "playful", "frightened"],
+        "vera": ["neutral", "smile", "sad", "worried", "angry", "cry", "shocked", "blush", "tipsy", "hurt"],
+        "ia": ["neutral", "smile", "sad", "creepy", "jealous", "playful", "frightened", "laugh", "cold"],
+        "galya": ["neutral", "drunk"],
     }
 
     for _n in NAS_BG:

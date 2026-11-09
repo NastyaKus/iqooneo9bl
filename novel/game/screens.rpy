@@ -378,7 +378,9 @@ screen main_menu():
             if renpy.variant("pc"):
                 textbutton _("Quit") action Quit(confirm=False)
 
-    if persistent.ch1_done and persistent.player_name:
+    if persistent.ch2_done:
+        text ("он спит. поговори со мной, [persistent.player_name]." if persistent.player_name else "он спит. поговори со мной.") style "nas_ia_what" size 30 xalign 0.96 yalign 0.95 at whisper_slow
+    elif persistent.ch1_done and persistent.player_name:
         text "я жду тебя, [persistent.player_name]." style "nas_ia_what" size 30 xalign 0.96 yalign 0.95 at whisper_slow
 
     text "[config.version]" style "main_menu_version" xalign 0.99 yalign 0.01

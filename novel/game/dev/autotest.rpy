@@ -7,7 +7,7 @@ init python:
         import random
         r = random.Random(seed)
         store._autotest_log = []
-        store._autotest_done = False
+        store.autotest_done = False
         _preferences.text_cps = 0
         _preferences.transitions = 0
 
@@ -65,9 +65,13 @@ init python:
         def _call_screen(name, *a, **k):
             if name == "fake_error":
                 return log("fake_error", r.choice(["rollback", "ignore", "quit"]))
+            if name == "ch2_continue":
+                print("[autotest %s] REACHED ch2_continue ia=%s vera=%s san=%s pills=%s ch2=%s" % (seed, store.ia_pts, store.vera_pts, store.san, store.pills, sorted(store.ch2.keys())))
+                store.autotest_done = True
+                return None
             if name == "ch1_continue":
                 print("[autotest %s] REACHED ch1_continue, ch1_done=%s" % (seed, persistent.ch1_done))
-                store._autotest_done = True
+                store.autotest_done = True
                 return None
             return real_call_screen(name, *a, **k)
 
@@ -170,17 +174,17 @@ testsuite ch1_end:
     testcase end_a:
         $ autotest_enable(11)
         run Start("ch1_call")
-        advance until eval _autotest_done timeout 300
+        advance until eval autotest_done timeout 300
         $ print("[autotest] END OK")
     testcase end_b:
         $ autotest_enable(12)
         run Start("ch1_call")
-        advance until eval _autotest_done timeout 300
+        advance until eval autotest_done timeout 300
         $ print("[autotest] END OK")
     testcase end_c:
         $ autotest_enable(13)
         run Start("ch1_call")
-        advance until eval _autotest_done timeout 300
+        advance until eval autotest_done timeout 300
         $ print("[autotest] END OK")
 
 ## Все меню (запускать и с RENPY_VARIANT="small phone touch mobile android"): renpy.sh novel test menus
@@ -267,3 +271,19 @@ testsuite ui:
         pause 9.0
         screenshot "u_notebook.png"
         $ print("[autotest] UI OK")
+
+
+## Глава 2: renpy.sh novel test ch2_runs
+testsuite ch2_runs:
+    before testcase:
+        if not screen "main_menu":
+            advance until screen "main_menu" timeout 60
+    testcase c2_a:
+        $ autotest_enable(31)
+        $ persistent.player_name = "Кирилл"
+        run Start("ch2_start")
+        advance until eval autotest_done timeout 1500
+    testcase c2_b:
+        $ autotest_enable(32)
+        run Start("ch2_start")
+        advance until eval autotest_done timeout 1500

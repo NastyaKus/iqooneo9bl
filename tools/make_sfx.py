@@ -343,6 +343,72 @@ def amb():
     write(norm(loopify(drone, 3.0), 0.4), "amb", "inner", stereo_width=0.02)
 
 
+def sfx_ch2():
+    print("SFX ch2:")
+    # куранты: перезвон + 12 ударов (укороченно: пауза 1.6с)
+    def bell(f, sec, dec):
+        t = t_axis(sec)
+        return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / (dec * d)) for m, a, d in
+                   [(1, 1.0, 1.0), (2.01, 0.5, 0.6), (2.76, 0.35, 0.45), (5.4, 0.15, 0.25)])
+    buf = np.zeros(int(23 * SR))
+    for k, f in enumerate([523, 659, 587, 392]):
+        place(buf, bell(f, 2.5, 1.0) * 0.5, k * 0.55)
+    for k in range(12):
+        place(buf, bell(196, 3.0, 1.4), 3.0 + k * 1.6)
+    write(norm(band(buf, 60, 6000), 0.7), "sfx", "kuranty")
+
+    # бенгальский огонь
+    sec = 6.0
+    buf = np.zeros(int(sec * SR))
+    for _ in range(2200):
+        place(buf, click(0.004, rng.uniform(3000, 10000)) * rng.uniform(0.05, 0.5), rng.uniform(0, sec - 0.05))
+    buf += band(white(sec), 2000, 9000) * 0.05
+    write(norm(loopify(buf, 0.5), 0.35), "sfx", "sparkler")
+
+    # разбитое стекло
+    buf = np.zeros(int(1.6 * SR))
+    place(buf, thump(90, 0.3, 0.05), 0.0)
+    for _ in range(60):
+        t = t_axis(0.3)
+        f = rng.uniform(2500, 7500)
+        place(buf, np.sin(2 * np.pi * f * t) * np.exp(-t / rng.uniform(0.02, 0.1)) * rng.uniform(0.1, 0.5), rng.uniform(0.0, 0.9))
+    place(buf, band(white(0.5), 1500, 9000) * env_exp(0.5, 0.08), 0.0)
+    write(norm(buf, 0.8), "sfx", "glass_break")
+
+    # стук по батарее (три удара, металл)
+    buf = np.zeros(int(1.8 * SR))
+    for k in range(3):
+        t = t_axis(0.5)
+        hit = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in [(410, 1, 0.12), (1130, 0.6, 0.08), (2270, 0.3, 0.05)])
+        place(buf, hit, k * 0.45)
+        place(buf, click(0.01, 4000) * 0.5, k * 0.45)
+    write(norm(band(buf, 150, 6000), 0.7), "sfx", "radiator_knock")
+
+    # бормотание телевизора за стеной
+    sec = 24
+    t = t_axis(sec)
+    n = white(sec)
+    voice = sum(band(n, f * 0.8, f * 1.2) * (0.5 + 0.5 * np.sin(2 * np.pi * r * t + p)) for f, r, p in
+                [(300, 2.7, 0), (800, 3.9, 1), (1600, 5.1, 2)])
+    voice *= (np.sin(2 * np.pi * 0.4 * t) > -0.3)
+    write(norm(loopify(band(voice, 150, 2500), 2.0), 0.3), "amb", "tv")
+
+    # вороны
+    buf = np.zeros(int(8 * SR))
+    for k in [0.5, 1.1, 4.2, 6.0, 6.5]:
+        t = t_axis(0.35)
+        f0 = 700 * (1 - 0.3 * t / 0.35)
+        caw = np.sign(np.sin(2 * np.pi * np.cumsum(f0) / SR)) * np.sin(np.pi * t / 0.35)
+        place(buf, band(caw, 400, 3000) * rng.uniform(0.3, 0.7), k)
+    buf += band(pink(8), 80, 1000) * 0.15
+    write(norm(loopify(buf, 1.0), 0.4), "amb", "crows")
+
+
 if __name__ == "__main__":
-    sfx()
-    amb()
+    import sys
+    if "--ch2" in sys.argv:
+        sfx_ch2()
+    else:
+        sfx()
+        amb()
+        sfx_ch2()

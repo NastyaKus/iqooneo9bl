@@ -242,6 +242,8 @@ label ch1_end_stats:
     $ renpy.notify("Сохраните игру — вторая глава продолжит с этого места.")
     $ renpy.choice_for_skipping()
     call screen ch1_continue
+    if _return == "ch2" and renpy.has_label("ch2_start"):
+        jump ch2_start
     return
 
 screen ch1_continue():
@@ -250,9 +252,11 @@ screen ch1_continue():
     vbox:
         xalign 0.5 yalign 0.5 spacing 30
         text "продолжение следует" style "card_sub" size 46
-        text "сохрани игру сейчас — вторая глава продолжится отсюда" style "card_date" size 24
+        text "сохрани игру сейчас — следующая глава продолжится отсюда" style "card_date" size 24
         null height 20
         hbox:
             xalign 0.5 spacing 40
             textbutton "Сохранить" action ShowMenu("save") style "forum_btn" text_style "forum_btn_text"
+            if renpy.has_label("ch2_start"):
+                textbutton "Глава вторая" action Return("ch2") style "forum_btn" text_style "forum_btn_text"
             textbutton "В главное меню" action Return() style "forum_btn" text_style "forum_btn_text"

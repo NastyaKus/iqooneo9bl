@@ -2,6 +2,7 @@
 
 default persistent.player_name = None
 default persistent.ch1_done = False
+default persistent.ch2_done = False
 default persistent.ia_noticed = False
 default persistent.launches = 0
 default persistent.left_during_call = False
