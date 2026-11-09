@@ -2,7 +2,7 @@
 
 define config.name = _("Нас двое")
 define gui.show_name = False
-define config.version = "0.2-ch2"
+define config.version = "0.2.1-ch2"
 
 define gui.about = _p("""
 Личная визуальная новелла. Не для распространения.
