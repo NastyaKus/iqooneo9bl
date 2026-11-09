@@ -1,0 +1,19 @@
+# Ren'Py
+*.rpyc
+*.rpymc
+*.bak
+novel/game/cache/
+novel/game/saves/
+novel/game/tl/None/
+novel/log.txt
+novel/errors.txt
+novel/traceback.txt
+novel/lint.txt
+novel/files.txt
+novel/dialogue.tab
+novel/.android.json.bak
+# сборки
+dist/
+*.apk
+*.aab
+novel-dists/

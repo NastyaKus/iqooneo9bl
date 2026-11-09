@@ -1,0 +1,17 @@
+{
+    "package": "org.nasdvoe.novel",
+    "name": "Нас двое",
+    "icon_name": "Нас двое",
+    "version": "0.2.0",
+    "numeric_version": 5,
+    "orientation": "sensorLandscape",
+    "permissions": ["VIBRATE"],
+    "store": "none",
+    "expansion": false,
+    "update_icons": true,
+    "update_always": true,
+    "update_keystores": true,
+    "heap_size": 3,
+    "include_pil": false,
+    "include_sqlite": false
+}
