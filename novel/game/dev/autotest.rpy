@@ -293,7 +293,8 @@ testsuite ch2_runs:
 testsuite ch2_end:
     before testcase:
         if not screen "main_menu":
-            advance until screen "main_menu" timeout 60
+            run MainMenu(confirm=False)
+        advance until screen "main_menu" timeout 60
     testcase e2_bridge:
         $ autotest_enable(41)
         run Start("ch2_start")
